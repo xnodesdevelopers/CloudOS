@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -e
 
-SERVICE="lapcloud"
+SERVICE="cloudos"
 
 if [ "$(id -u)" -eq 0 ]; then
     echo "Run this as your normal user, not as root." >&2
     exit 1
 fi
 
-echo "This removes the LapCloud service and program files."
-echo "Your files inside ~/LapCloud/shared are never touched."
+echo "This removes the CloudOS service and program files."
+echo "Your files inside ~/CloudOS/shared are never touched."
 read -r -p "Continue? [y/N]: " ok
 case "$ok" in
     y|Y|yes|YES) ;;
@@ -23,16 +23,16 @@ if command -v systemctl >/dev/null 2>&1; then
     sudo systemctl daemon-reload
 fi
 
-rm -rf "$HOME/.local/share/lapcloud"
-rm -rf "$HOME/.cache/lapcloud_thumbs"
-rm -f "$HOME/.config/lapcloud.port" "$HOME/.config/lapcloud_clip.txt"
+rm -rf "$HOME/.local/share/cloudos"
+rm -rf "$HOME/.cache/cloudos_thumbs"
+rm -f "$HOME/.config/cloudos.port" "$HOME/.config/cloudos_clip.txt"
 
 read -r -p "Also delete your saved login and HTTPS certificates? [y/N]: " wipe
 case "$wipe" in
     y|Y|yes|YES)
-        rm -f "$HOME/.config/lapcloud.json"
-        rm -rf "$HOME/.config/lapcloud_tls"
+        rm -f "$HOME/.config/cloudos.json"
+        rm -rf "$HOME/.config/cloudos_tls"
         ;;
 esac
 
-echo "LapCloud has been removed."
+echo "CloudOS has been removed."

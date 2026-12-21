@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-APP_DIR="$HOME/.local/share/lapcloud"
-CFG_FILE="$HOME/.config/lapcloud.json"
-PORT_FILE="$HOME/.config/lapcloud.port"
-SERVICE="lapcloud"
+APP_DIR="$HOME/.local/share/cloudos"
+CFG_FILE="$HOME/.config/cloudos.json"
+PORT_FILE="$HOME/.config/cloudos.port"
+SERVICE="cloudos"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RESET_LOGIN=0
 
@@ -26,7 +26,7 @@ if [ "$(id -u)" -eq 0 ]; then
     fail "Run this as your normal user, not as root. It asks for sudo when needed."
 fi
 
-[ -f "$HERE/lapcloud/server.py" ] || fail "lapcloud/server.py not found. Run install.sh from inside the LapCloud folder."
+[ -f "$HERE/cloudos/server.py" ] || fail "cloudos/server.py not found. Run install.sh from inside the CloudOS folder."
 
 if command -v pacman >/dev/null 2>&1; then
     PM=pacman
@@ -38,7 +38,7 @@ elif command -v dnf >/dev/null 2>&1; then
     PM=dnf
     PKG_PY="python3"; PKG_PIL="python3-pillow"; PKG_AUDIO="pulseaudio-utils"; PKG_FF="ffmpeg-free"
 else
-    fail "Unsupported system. LapCloud installer supports Arch, Debian, Ubuntu, Mint and Fedora based systems."
+    fail "Unsupported system. CloudOS installer supports Arch, Debian, Ubuntu, Mint and Fedora based systems."
 fi
 
 pkg_install() {
@@ -50,7 +50,7 @@ pkg_install() {
 }
 
 say ""
-say "LapCloud installer"
+say "CloudOS installer"
 say "Developed by Tharindu Liyanage"
 say "=============================="
 say ""
@@ -75,14 +75,14 @@ say "Optional features done"
 
 say ""
 say "Step 3 of 5: login details"
-mkdir -p "$HOME/.config" "$HOME/LapCloud/shared"
+mkdir -p "$HOME/.config" "$HOME/CloudOS/shared"
 chmod 700 "$HOME/.config"
 
 if [ -f "$CFG_FILE" ] && [ "$RESET_LOGIN" -eq 0 ]; then
     say "Existing login found, keeping it. Use ./install.sh --reset to change it."
 else
-    WEB_USER="${LAPCLOUD_USER:-}"
-    WEB_PASS="${LAPCLOUD_PASS:-}"
+    WEB_USER="${CLOUDOS_USER:-}"
+    WEB_PASS="${CLOUDOS_PASS:-}"
     if [ -z "$WEB_USER" ]; then
         read -r -p "Choose a username [admin]: " WEB_USER
         WEB_USER="${WEB_USER:-admin}"
@@ -101,17 +101,17 @@ else
             say "Passwords did not match, try again."
         done
     fi
-    LAPCLOUD_USER="$WEB_USER" LAPCLOUD_PASS="$WEB_PASS" python3 - <<'PY'
+    CLOUDOS_USER="$WEB_USER" CLOUDOS_PASS="$WEB_PASS" python3 - <<'PY'
 import os, json, secrets
 
-path = os.path.expanduser("~/.config/lapcloud.json")
+path = os.path.expanduser("~/.config/cloudos.json")
 cfg = {
-    "user": os.environ["LAPCLOUD_USER"],
-    "pass": os.environ["LAPCLOUD_PASS"],
+    "user": os.environ["CLOUDOS_USER"],
+    "pass": os.environ["CLOUDOS_PASS"],
     "secret": secrets.token_hex(32),
     "port": 8080,
     "tls_port": 8443,
-    "root": "~/LapCloud/shared",
+    "root": "~/CloudOS/shared",
 }
 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
 with os.fdopen(fd, "w") as f:
@@ -123,13 +123,13 @@ fi
 say ""
 say "Step 4 of 5: installing the server"
 mkdir -p "$APP_DIR"
-cp "$HERE/lapcloud/server.py" "$APP_DIR/server.py"
+cp "$HERE/cloudos/server.py" "$APP_DIR/server.py"
 chmod 755 "$APP_DIR/server.py"
 python3 -c "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())" "$APP_DIR/server.py" || fail "server.py does not run on this Python version."
 say "Installed to $APP_DIR"
 
 say ""
-say "Step 5 of 5: starting LapCloud"
+say "Step 5 of 5: starting CloudOS"
 rm -f "$PORT_FILE"
 
 if ! command -v systemctl >/dev/null 2>&1 || [ ! -d /run/systemd/system ]; then
@@ -142,7 +142,7 @@ fi
 PY_BIN="$(command -v python3)"
 sudo tee "/etc/systemd/system/$SERVICE.service" >/dev/null <<UNIT
 [Unit]
-Description=LapCloud personal cloud
+Description=CloudOS personal cloud
 After=network-online.target
 Wants=network-online.target
 
@@ -179,8 +179,8 @@ if [ ! -f "$PORT_FILE" ]; then
     exit 1
 fi
 
-PORT="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.config/lapcloud.port')))['port'])")"
-TLS_PORT="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.config/lapcloud.port')))['tls'])")"
+PORT="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.config/cloudos.port')))['port'])")"
+TLS_PORT="$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.config/cloudos.port')))['tls'])")"
 
 if command -v ufw >/dev/null 2>&1 && sudo ufw status 2>/dev/null | grep -q "Status: active"; then
     sudo ufw allow "$PORT/tcp" >/dev/null 2>&1 || true
@@ -197,9 +197,9 @@ IPS="$(hostname -I 2>/dev/null || true)"
 
 say ""
 say "=============================="
-say "LapCloud is running"
+say "CloudOS is running"
 say "Service status: $(systemctl is-active $SERVICE.service)"
-say "Shared folder: $HOME/LapCloud/shared"
+say "Shared folder: $HOME/CloudOS/shared"
 say ""
 for ip in $IPS; do
     say "Open on your phone or another PC:"
