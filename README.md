@@ -16,6 +16,23 @@ It is one Python file and one install script. No Docker, no database, no online 
   <img src="docs/screenshots/desktop.jpg" width="19%" alt="Remote desktop">
 </p>
 
+## Contents
+
+- [What you can do](#what-you-can-do)
+- [How it works](#how-it-works)
+- [Install](#install)
+- [Settings](#settings)
+- [Make it yours](#make-it-yours)
+- [Everyday commands](#everyday-commands)
+- [If something goes wrong](#if-something-goes-wrong)
+- [Please read before using](#please-read-before-using)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+
+## Why I call it a cloud
+
+Your files stay on your own disk. You reach them from another device through a browser, the same way you would use an online drive, except the computer doing the work is yours.
+
 ## What you can do
 
 | Tab | What it does |
@@ -27,6 +44,34 @@ It is one Python file and one install script. No Docker, no database, no online 
 | **Desktop** | See the laptop screen, tap to click, type, open apps and hear its sound. |
 
 You can also share a clipboard between phone and laptop, and add CloudOS to your home screen like an app.
+
+## How it works
+
+```mermaid
+flowchart LR
+    P[Phone or PC browser] -->|HTTP 8080 / HTTPS 8443| S[CloudOS server, Python]
+    S --> F[Your files]
+    S --> T[Shell]
+    S --> M[System information]
+    S --> D[Screen, input and sound]
+```
+
+A systemd service runs `server.py` as your normal user. The same file serves the web page and answers its requests, so there is nothing to build.
+
+## Dependencies
+
+The installer adds what is missing using `pacman`, `apt` or `dnf`.
+
+| Package | Used for | Needed? |
+| --- | --- | --- |
+| Python 3.8+ | The server | Yes |
+| OpenSSL | HTTPS certificate | Installed by the script |
+| Pillow | Photo thumbnails | Optional |
+| FFmpeg | Video thumbnails and sound | Optional |
+| scrot, xdotool | Screen view and remote input | Optional |
+| PulseAudio tools | Sound streaming | Optional |
+
+The terminal library (xterm.js) is downloaded from jsDelivr when the server first starts. If an optional package fails to install, the installer prints a `Skipped` line and carries on.
 
 ## Tested on
 
@@ -65,13 +110,75 @@ Phones only allow this over HTTPS, so CloudOS makes its own certificate.
 
 ## Settings
 
-Edit `~/.config/cloudos.json` to change the ports or the shared folder (`~/CloudOS/shared` by default), then run:
+Your settings live in `~/.config/cloudos.json`.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `user` | chosen at install | Login name |
+| `pass` | chosen at install | Login password |
+| `secret` | random | Signs the login cookie. Changing it logs everyone out. |
+| `port` | `8080` | HTTP port |
+| `tls_port` | `8443` | HTTPS port |
+| `root` | `~/CloudOS/shared` | Folder that opens first |
+
+After editing, restart the service:
 
 ```bash
 sudo systemctl restart cloudos
 ```
 
-Forgot your password? Run `./install.sh --reset`.
+If you change a port and use a firewall, run `./install.sh` again so the new port is opened. Forgot your password? Run `./install.sh --reset`.
+
+Note that `root` is only the starting folder. It does not lock users inside it.
+
+## Make it yours
+
+Everything is in `cloudos/server.py`. Edit it, then run `./install.sh` again to apply the change. Your login is kept.
+
+**Quick command buttons.** Search for `class="tchip"` and copy a line:
+
+```html
+<span class="tchip" onclick="runCmd('uptime')">uptime</span>
+```
+
+**Theme colours.** The app has colour themes in its settings. To change one, search for `body[data-theme=green]` and edit the RGB numbers:
+
+```css
+body[data-theme=green]{--ac:48,209,88}
+```
+
+**Login lifetime.** `SESSION_TTL` near the top is set to 30 days.
+
+**Folders that search skips.** Add names to `SKIP_DIRS`.
+
+### Built-in limits
+
+- Five wrong passwords from one address locks it for 60 seconds.
+- Up to 8 terminal sessions can run at once.
+- The built-in text editor opens files up to 2 MB.
+
+## Everyday commands
+
+```bash
+sudo systemctl status cloudos     # is it running?
+sudo systemctl restart cloudos    # restart
+sudo systemctl stop cloudos       # stop
+journalctl -u cloudos -n 50 --no-pager   # recent logs
+```
+
+To update:
+
+```bash
+git pull
+./install.sh
+```
+
+## Old laptop tips
+
+- To keep it running with the lid closed, set `HandleLidSwitch=ignore` in `/etc/systemd/logind.conf`, then reboot.
+- Reserve a fixed IP for the laptop in your router, so the address stays the same.
+- Find the address with `ip -br a`.
+- Keep it somewhere cool, and watch out for a swollen old battery.
 
 ## If something goes wrong
 
@@ -93,6 +200,20 @@ Anyone who logs in gets your files and a terminal, so treat the password serious
 - Port 8080 is plain HTTP. Use port 8443 when you can.
 - The password is currently saved as plain text in a file only your user can read.
 
+## FAQ
+
+**Can I use it outside my home?**
+Yes, through Tailscale or WireGuard. Do not open the ports on your router.
+
+**Does it work on Windows or macOS as the server?**
+No. The laptop running CloudOS needs Linux. Your phone or other PC only needs a browser.
+
+**Do I need internet?**
+For installing and the first start. After that it works over your local network.
+
+**Can more than one person use it?**
+There is one login. Separate user accounts are not supported yet.
+
 ## Uninstall
 
 ```bash
@@ -101,9 +222,38 @@ Anyone who logs in gets your files and a terminal, so treat the password serious
 
 Your shared folder is not deleted.
 
-## What is next
+## Project layout
 
-These are not built yet: hashed passwords, Wayland support, multiple users and file share links.
+```
+CloudOS/
+├── install.sh          installs and starts the service
+├── uninstall.sh        removes it
+├── cloudos/server.py   server and web app
+├── docs/screenshots/   images for this page
+├── LICENSE
+└── README.md
+```
+
+## Roadmap
+
+These are ideas, not finished features.
+
+- [ ] Hashed passwords and two factor login
+- [ ] Wayland support for the Desktop tab
+- [ ] Multiple users
+- [ ] File share links with expiry
+- [ ] Light theme
+
+## Contributing
+
+Bug reports, fixes and ideas are welcome.
+
+1. Open an issue first if the change is big.
+2. Fork the repository and create a branch.
+3. Test on your own machine.
+4. Send a pull request saying what you changed and how you tested it.
+
+In bug reports, include your Linux distribution, Python version and the recent logs. Remove any private details first.
 
 ## Developer
 
@@ -111,7 +261,7 @@ These are not built yet: hashed passwords, Wayland support, multiple users and f
 First year ICT student, Department of Computing,
 Faculty of Applied Sciences, Rajarata University of Sri Lanka (RUSL)
 
-Bug reports and ideas are welcome through GitHub issues.
+If CloudOS gave your old laptop a second life, a star on GitHub is appreciated.
 
 ## License
 
