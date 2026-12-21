@@ -19,6 +19,7 @@ It is one Python file and one install script. No Docker, no database, no online 
 ## Contents
 
 - [What you can do](#what-you-can-do)
+- [All features](#all-features)
 - [How it works](#how-it-works)
 - [Install](#install)
 - [Settings](#settings)
@@ -44,6 +45,66 @@ Your files stay on your own disk. You reach them from another device through a b
 | **Desktop** | See the laptop screen, tap to click, type, open apps and hear its sound. |
 
 You can also share a clipboard between phone and laptop, and add CloudOS to your home screen like an app.
+
+## All features
+
+### Files
+- Browse with breadcrumbs, or jump to Shared, Recent, Trash and Root
+- Upload any file, pick photos and videos from the gallery, or drag and drop on desktop
+- Create new files and folders
+- Open, rename, copy, cut, paste, download and delete
+- Long press to select many items, then copy, cut, zip or delete them together
+- Swipe a row for quick actions
+- Move to Trash, get items back with Cut and Paste, delete forever or empty the Trash
+- Pin folders to the quick bar
+- Calculate folder size, copy the full path, or open the folder in the terminal
+- Share a file to another phone app (HTTPS, up to 100 MB)
+- Filter the current folder, sort by name, size or date
+- Show hidden files, switch between list and grid view
+- Pull to refresh, and the folder also refreshes by itself
+
+### Viewer and editor
+- Photo and video viewer with next, previous and pinch to zoom
+- Thumbnails for photos and videos
+- Text and code editor with line and column numbers and adjustable font size
+- `Ctrl+S` to save, with a warning before you discard changes
+
+### Search
+- Search by file name or inside files
+- Search the shared folder or your whole home folder
+
+### Terminal
+- Real shell with up to 8 sessions in tabs
+- Touch keys: Esc, Tab, Ctrl, Alt and arrows
+- Copy, paste and font size controls
+- One tap command buttons such as `df -h`, `free -h` and `htop`
+
+### System monitor
+- CPU, RAM and disk usage
+- CPU history and network speed graphs
+- Uptime, temperature, battery, cores and kernel
+- Top processes, with an option to kill one
+- Shared clipboard between phone and laptop
+
+### Remote desktop
+- Live screen with full screen mode
+- Tap, double tap, right click, scroll and drag
+- Type on the laptop and send special keys
+- Launch installed apps, open the browser or a URL
+- Hear the laptop's sound and mute the laptop speakers
+
+### App and shortcuts
+- Add to the home screen as an app
+- Command palette (`Ctrl+K` or `Cmd+K`); start with `>` to run a command
+- `/` to filter files, `Esc` to close, arrow keys in the viewer
+- Blue, Green, Violet and Amber themes
+- Haptic feedback and reduced motion switches
+
+### Login and security
+- Username and password login
+- Session lasts 30 days, with a logout button
+- Five wrong passwords locks that address for 60 seconds
+- HTTPS with a certificate made on your own laptop
 
 ## How it works
 
